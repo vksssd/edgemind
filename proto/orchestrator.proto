@@ -1,0 +1,74 @@
+syntax = "proto3";
+
+package edgemind.orchestrator;
+
+option go_package = "github.com/edgemind/embedded-assistant/pkg/orchestrator";
+
+// Orchestrator service for query processing and coordination
+service Orchestrator {
+  // Process a user query through the three-stage pipeline
+  rpc ProcessQuery(QueryRequest) returns (stream QueryResponse);
+  
+  // Update the knowledge graph with new information
+  rpc UpdateKnowledgeGraph(KGUpdateRequest) returns (KGUpdateResponse);
+  
+  // Get telemetry data and system metrics
+  rpc GetTelemetry(TelemetryRequest) returns (TelemetryResponse);
+  
+  // Control IoT devices via MQTT
+  rpc ControlDevice(DeviceControlRequest) returns (DeviceControlResponse);
+}
+
+message QueryRequest {
+  string text = 1;
+  string user_id = 2;
+  map<string, string> context = 3;
+}
+
+message QueryResponse {
+  string text = 1;
+  string stage = 2;  // "reflex", "router", "llm"
+  float latency_ms = 3;
+  repeated string entities = 4;
+  bool is_final = 5;
+}
+
+message KGUpdateRequest {
+  string entity_name = 1;
+  string entity_type = 2;
+  repeated float embedding = 3;
+  map<string, string> metadata = 4;
+}
+
+message KGUpdateResponse {
+  int64 entity_id = 1;
+  bool created = 2;
+}
+
+message TelemetryRequest {
+  string component = 1;  // Filter by component, empty for all
+  int64 since_timestamp = 2;  // Unix timestamp, 0 for all
+}
+
+message TelemetryResponse {
+  repeated Metric metrics = 1;
+}
+
+message Metric {
+  int64 timestamp = 1;
+  string component = 2;
+  string metric_type = 3;
+  double value = 4;
+  map<string, string> labels = 5;
+}
+
+message DeviceControlRequest {
+  string device_id = 1;
+  string command = 2;
+  map<string, string> parameters = 3;
+}
+
+message DeviceControlResponse {
+  bool success = 1;
+  string message = 2;
+}

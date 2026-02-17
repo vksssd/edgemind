@@ -1,0 +1,32 @@
+syntax = "proto3";
+
+package edgemind.audio;
+
+option go_package = "github.com/edgemind/embedded-assistant/pkg/audio";
+
+// Audio interface service for speech processing
+service AudioInterface {
+  // Stream audio for transcription with bidirectional streaming
+  rpc StreamAudio(stream AudioChunk) returns (stream TranscriptChunk);
+  
+  // Synthesize speech from text
+  rpc Synthesize(SynthesizeRequest) returns (stream AudioChunk);
+}
+
+message AudioChunk {
+  bytes data = 1;
+  int32 sample_rate = 2;
+  int32 channels = 3;
+}
+
+message TranscriptChunk {
+  string text = 1;
+  float confidence = 2;
+  bool is_final = 3;
+}
+
+message SynthesizeRequest {
+  string text = 1;
+  string voice = 2;  // Voice model identifier
+  float speed = 3;   // Speech rate multiplier
+}

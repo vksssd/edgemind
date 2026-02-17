@@ -1,0 +1,51 @@
+syntax = "proto3";
+
+package edgemind.llm;
+
+option go_package = "github.com/edgemind/embedded-assistant/pkg/llm";
+
+// LLM Engine service for inference with speculative decoding
+service LLMEngine {
+  // Generate tokens for a prompt with streaming response
+  rpc Generate(GenerateRequest) returns (stream GenerateResponse);
+  
+  // Get engine statistics and performance metrics
+  rpc GetStats(StatsRequest) returns (StatsResponse);
+  
+  // Evict cached pages to free memory
+  rpc EvictCache(EvictRequest) returns (EvictResponse);
+}
+
+message GenerateRequest {
+  string prompt = 1;
+  int32 max_tokens = 2;
+  float temperature = 3;
+  int32 top_k = 4;
+  repeated float context_embedding = 5;  // Optional RAG context (768-dim)
+}
+
+message GenerateResponse {
+  string token = 1;
+  bool is_final = 2;
+  float confidence = 3;
+  int32 tokens_generated = 4;
+}
+
+message StatsRequest {}
+
+message StatsResponse {
+  float tokens_per_second = 1;
+  int64 memory_used_bytes = 2;
+  int32 active_slots = 3;
+  float speculation_acceptance_rate = 4;
+  int32 available_slots = 5;
+}
+
+message EvictRequest {
+  int32 num_pages = 1;
+}
+
+message EvictResponse {
+  int32 pages_evicted = 1;
+  int64 bytes_freed = 2;
+}

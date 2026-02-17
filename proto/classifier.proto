@@ -1,0 +1,30 @@
+syntax = "proto3";
+
+package edgemind.classifier;
+
+option go_package = "github.com/edgemind/embedded-assistant/pkg/classifier";
+
+// Classification interface for reflex and router stages
+service ClassificationInterface {
+  // Fast classification using FastText (reflex stage)
+  rpc ReflexClassify(TextRequest) returns (ClassificationResponse);
+  
+  // Semantic classification using DistilBERT (router stage)
+  rpc RouterClassify(TextRequest) returns (RouterResponse);
+}
+
+message TextRequest {
+  string text = 1;
+  map<string, string> context = 2;
+}
+
+message ClassificationResponse {
+  string intent = 1;
+  float confidence = 2;
+}
+
+message RouterResponse {
+  string intent = 1;
+  float confidence = 2;
+  repeated float embedding = 3;  // 768-dim embedding for Graph-RAG
+}

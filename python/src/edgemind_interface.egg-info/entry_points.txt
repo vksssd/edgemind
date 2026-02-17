@@ -1,0 +1,3 @@
+[console_scripts]
+edgemind-audio = edgemind.audio.server:main
+edgemind-classifier = edgemind.classifier.server:main

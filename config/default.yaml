@@ -1,0 +1,95 @@
+# EdgeMind Default Configuration
+
+system:
+  memory_limit_gb: 6.0
+  cpu_isolation:
+    enabled: false  # Set to true on Raspberry Pi with proper kernel config
+    llm_core: 2
+    audio_core: 3
+  zram:
+    enabled: false  # Set to true on Raspberry Pi
+    size_gb: 2.0
+    algorithm: lz4
+
+models:
+  llm:
+    path: /opt/edgemind/models/llama-3-8b-q4.gguf
+    quantization: q4_0
+    context_length: 4096
+    batch_size: 512
+  draft:
+    path: /opt/edgemind/models/llama-160m-q8.gguf
+    quantization: q8_0
+  distilbert:
+    path: /opt/edgemind/models/distilbert-base
+    quantization: int8
+  fasttext:
+    path: /opt/edgemind/models/fasttext-commands.bin
+  whisper:
+    path: /opt/edgemind/models/whisper-small
+  piper:
+    path: /opt/edgemind/models/piper-en-us
+
+pipeline:
+  reflex:
+    confidence_threshold: 0.95
+    timeout_ms: 10
+  router:
+    timeout_ms: 200
+    embedding_dim: 768
+  llm:
+    ttft_target_ms: 1200
+    throughput_target_tps: 5.0
+    speculative_decoding:
+      enabled: true
+      draft_tokens: 4
+
+graph_rag:
+  database_path: /var/lib/edgemind/knowledge.db
+  edge_weight:
+    recency_weight: 0.3
+    frequency_weight: 0.2
+    relevance_weight: 0.5
+    recency_halflife_days: 7.0
+  retrieval:
+    max_nodes: 10
+    weight_threshold: 0.3
+    max_depth: 3
+  pruning:
+    max_nodes: 10000
+    min_weight_threshold: 0.2
+
+precomputation:
+  enabled: true
+  probability_threshold: 0.7
+  idle_cpu_threshold: 0.8
+  idle_duration_seconds: 2.0
+  cache_ttl_seconds: 300
+
+mqtt:
+  enabled: true
+  port: 1883
+  auth:
+    enabled: true
+    username: edgemind
+    password_file: /etc/edgemind/mqtt_password
+  qos: 1
+
+telemetry:
+  enabled: true
+  log_path: /var/log/edgemind/telemetry
+  max_file_size_mb: 100
+  collection_interval_seconds: 5
+
+audio:
+  sample_rate: 16000
+  channels: 1
+  chunk_size: 1024
+  vad_threshold: 0.5
+  echo_cancellation: true
+
+sockets:
+  llm_engine: /tmp/edgemind-llm.sock
+  orchestrator: /tmp/edgemind-orchestrator.sock
+  audio: /tmp/edgemind-audio.sock
+  classifier: /tmp/edgemind-classifier.sock

@@ -1,0 +1,51 @@
+# Build artifacts
+build/
+cpp/build/
+*.o
+*.a
+*.so
+*.dylib
+
+# Go
+go/pkg/llm/*.pb.go
+go/pkg/orchestrator/*.pb.go
+go/pkg/audio/*.pb.go
+go/pkg/classifier/*.pb.go
+
+# Python
+python/venv/
+python/build/
+python/dist/
+python/*.egg-info
+python/src/edgemind/proto/*_pb2.py
+python/src/edgemind/proto/*_pb2_grpc.py
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+
+# Models
+/opt/edgemind/models/
+*.gguf
+*.bin
+
+# Logs and data
+*.log
+/var/log/edgemind/
+/var/lib/edgemind/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Config
+config/edgemind.yaml
+/etc/edgemind/
